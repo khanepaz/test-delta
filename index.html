@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمایشگاه جامع تحلیل رنگ</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- XLSX -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Culori for color conversion -->
+    <script src="https://cdn.jsdelivr.net/npm/culori@2.0.3/dist/culori.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-green: #28a745;
+            --bg-light: #f8f9fa;
+        }
+
+        body {
+            background-color: #e9ecef;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            border-bottom: 2px solid var(--accent-green);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+
+        .header h1 i {
+            color: var(--accent-green);
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+
+        .tab-button {
+            padding: 10px 25px;
+            border: none;
+            background: transparent;
+            color: #6c757d;
+            font-weight: bold;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tab-button:hover {
+            background: #e9ecef;
+            color: var(--primary-color);
+        }
+
+        .tab-button.active {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+
+        .card h3 i {
+            color: var(--accent-green);
+            margin-left: 8px;
+        }
+
+        .input-method-selector .btn-group .btn {
+            border-radius: 0;
+            padding: 8px 20px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 2px solid #6c757d;
+            color: #6c757d;
+            background: white;
+        }
+
+        .input-method-selector .btn-group .btn:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .input-method-selector .btn-group .btn:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .input-method-selector .btn-group .btn.active {
+            background: var(--accent-green);
+            color: white;
+            border-color: var(--accent-green);
+        }
+
+        .input-method-panel {
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .manual-input-section input {
+            margin: 5px;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            width: calc(25% - 10px);
+        }
+
+        .manual-input-section input:focus {
+            border-color: var(--accent-green);
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            border: none;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            border: none;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #0069d9;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            border: none;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table th {
+            background: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 12px;
+        }
+
+        .table td {
+            text-align: center;
+            padding: 10px;
+            vertical-align: middle;
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .colors-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            margin: 15px 0;
+        }
+
+        .color-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-swatch {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            border: 3px solid #dee2e6;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-item span {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--accent-green);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .chart-section {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .camera-preview-container {
+            margin: 10px auto;
+            max-width: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+
+        .camera-preview-container video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .camera-preview-container .crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.3);
+        }
+
+        .camera-preview-container .crosshair::before,
+        .camera-preview-container .crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .camera-preview-container .crosshair::before {
+            width: 2px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .camera-preview-container .crosshair::after {
+            width: 100%;
+            height: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .captured-values {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            margin: 15px 0;
+        }
+
+        .captured-values .value {
+            font-weight: bold;
+            color: var(--accent-green);
+            font-size: 1.1rem;
+        }
+
+        .upload-section {
+            margin-top: 10px;
+        }
+
+        .upload-section input[type="file"] {
+            border: 2px dashed #dee2e6;
+            padding: 10px;
+            background: white;
+        }
+
+        .upload-section input[type="file"]:hover {
+            border-color: var(--accent-green);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .manual-input-section input {
+                width: 100%;
+                margin: 5px 0;
+            }
+
+            .tab-button {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .color-swatch {
+                width: 60px;
+                height: 60px;
+            }
+
+            .input-method-selector .btn-group .btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+
+        @media print {
+            .tab-buttons,
+            .card .btn,
+            .input-method-selector,
+            .upload-section {
+                display: none !important;
+            }
+
+            .tab-content {
+                display: block !important;
+            }
+
+            .results-section {
+                display: block !important;
+            }
+
+            .color-swatch {
+                border: 1px solid #ccc !important;
+                -webkit-print-color-adjust: exact !important;
+                
+            }
+
+            .card {
+                break-inside: avoid;
+                border: 1px solid #ddd !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1><i class="fas fa-palette"></i> <span id="pageTitle">آزمایشگاه جامع تحلیل رنگ</span></h1>
+                <button id="langToggle" class="btn btn-secondary">English</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="openTab(event, 'lab-tab')" id="labTabBtn">CIELAB</button>
+                <button class="tab-button" onclick="openTab(event, 'rgb-tab')" id="rgbTabBtn">RGB</button>
+            </div>
+
+            <!-- ======================== CIELAB TAB ======================== -->
+            <div id="lab-tab" class="tab-content active">
+                <div class="card">
+                    <h3><i class="fas fa-pencil-alt"></i> <span id="manualInputLab">ورود دستی نمونه‌ها</span></h3>
+
+                    <!-- انتخابگر روش ورود -->
+                    <div class="input-method-selector text-center mb-3">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn active" data-method="manual" onclick="selectInputMethod('lab', 'manual')">
+                                <i class="fas fa-keyboard"></i> <span id="manualLabel">دستی</span>
+                            </button>
+                            <button type="button" class="btn" data-method="excel" onclick="selectInputMethod('lab', 'excel')">
+                                <i class="fas fa-file-excel"></i> <span id="excelLabel">اکسل</span>
+                            </button>
+                            <button type="button" class="btn" data-method="camera" onclick="selectInputMethod('lab', 'camera')">
+                                <i class="fas fa-camera"></i> <span id="cameraLabel">دوربین</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- پنل ورود دستی -->
+                    <div id="labManualInput" class="input-method-panel">
+                        <div class="manual-input-section">
+                            <input type="text" id="manualNameLab" placeholder="نام نمونه">
+                            <input type="number" step="any" id="manualLLab" placeholder="L* (0-100)">
+                            <input type="number" step="any" id="manualALab" placeholder="a* (-128 تا 127)">
+                            <input type="number" step="any" id="manualBLab" placeholder="b* (-128 تا 127)">
+                        </div>
+                        <div class="text-center mt-2">
+                            <button id="addSampleBtnLab" class="btn btn-success"><i class="fas fa-plus"></i> افزودن نمونه</button>
+                            <button id="resetBtnLab" class="btn btn-danger ms-2"><i class="fas fa-trash"></i> ریست</button>
+                        </div>
+                    </div>
+
+                    <!-- پنل ورود از دوربین -->
+                    <div id="labCameraInput" class="input-method-panel" style="display: none;">
+                        <div class="text-center">
+                            <p><i class="fas fa-info-circle"></i> رنگ مورد نظر را در مرکز کادر قرار دهید و دکمه را بزنید.</p>
+                            <div class="camera-preview-container">
+                                <video id="labVideoPreview" autoplay playsinline></video>
+                                <div class="crosshair"></div>
+                            </div>
+                            <div class="mt-2">
+                                <button id="labCameraCaptureBtn" class="btn btn-info"><i class="fas fa-camera"></i> گرفتن رنگ</button>
+                                <button id="labCameraStopBtn" class="btn btn-danger" style="display: none;"><i class="fas fa-stop"></i> بستن دوربین</button>
+                            </div>
+                        </div>
+                        <div class="captured-values">
+                            <div class="row text-center">
+                                <div class="col-4"><strong>L*</strong><br><span id="labCapturedL" class="value">-</span></div>
+                                <div class="col-4"><strong>a*</strong><br><span id="labCapturedA" class="value">-</span></div>
+                                <div class="col-4"><strong>b*</strong><br><span id="labCapturedB" class="value">-</span></div>
+                            </div>
+                            <div class="text-center mt-2">
+                                <button id="labAddFromCameraBtn" class="btn btn-success" disabled><i class="fas fa-plus"></i> افزودن به لیست</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- پنل فایل اکسل -->
+                    <div class="upload-section">
+                        <p id="excelFormatLab"><i class="fas fa-info-circle"></i> فرمت اکسل: ستون اول : نام نمونه / ستون دوم تا چهارم : مقادیر L*a*b*</p>
+                        <input type="file" id="excelFileLab" accept=".xlsx, .xls" class="form-control mb-2">
+                        <button id="compareBtnLab" class="btn btn-primary" disabled><i class="fas fa-upload"></i> مقایسه از فایل</button>
+                    </div>
+
+                    <!-- جدول نمونه‌ها -->
+                    <div class="table-container">
+                        <table id="manualSampleTableLab" class="table table-bordered table-striped mt-3">
+                            <thead>
+                                <tr>
+                                    <th id="tableNameLab">نام نمونه</th>
+                                    <th>L*</th>
+                                    <th>a*</th>
+                                    <th>b*</th>
+                                    <th id="tableActionsLab">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <button id="compareManualBtnLab" class="btn btn-warning" disabled><i class="fas fa-chart-bar"></i> مقایسه نمونه‌های دستی</button>
+                    </div>
+                </div>
+
+                <!-- بخش نتایج -->
+                <div id="resultsLab" class="results-section">
+                    <h2><i class="fas fa-calculator"></i> <span id="resultsTitleLab">نتایج تحلیل</span></h2>
+                    <div class="table-container">
+                        <div id="manualSamplesContainerLab" class="manual-samples-container"></div>
+                    </div>
+                    <h3 id="matrixTitleLab">ماتریکس اختلاف رنگ (ΔE₀₀)</h3>
+                    <div id="matrixContainerLab"></div>
+                    <h3 id="colorsTitleLab">نمایش بصری رنگ‌ها</h3>
+                    <div id="colorsContainerLab" class="colors-container"></div>
+                    <div class="text-center mb-3">
+                        <button id="showChartBtnLab" class="btn btn-success" disabled><i class="fas fa-chart-line"></i> <span id="showChartLab">نمایش نمودار</span></button>
+                    </div>
+                    <div id="chartSectionLab" class="chart-section">
+                        <h3 id="chartTitleLab">نمودار اختلاف فام نسبت به نمونه مرجع</h3>
+                        <canvas id="deltaEChartLab"></canvas>
+                    </div>
+                    <div class="text-center mb-3">
+                        <button id="printBtnLab" class="btn btn-primary" disabled><i class="fas fa-print"></i> <span id="printLab">چاپ</span></button>
+                        <button id="exportExcelBtnLab" class="btn btn-primary ms-2" disabled><i class="fas fa-file-excel"></i> <span id="exportExcelLab">خروجی اکسل</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================== RGB TAB ======================== -->
+            <div id="rgb-tab" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-pencil-alt"></i> <span id="manualInputRgb">ورود دستی نمونه‌ها</span></h3>
+
+                    <!-- انتخابگر روش ورود برای RGB -->
+                    <div class="input-method-selector text-center mb-3">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn active" data-method="manual" onclick="selectInputMethod('rgb', 'manual')">
+                                <i class="fas fa-keyboard"></i> <span>دستی</span>
+                            </button>
+                            <button type="button" class="btn" data-method="excel" onclick="selectInputMethod('rgb', 'excel')">
+                                <i class="fas fa-file-excel"></i> <span>اکسل</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- پنل ورود دستی RGB -->
+                    <div id="rgbManualInput" class="input-method-panel">
+                        <div class="manual-input-section">
+                            <input type="text" id="manualNameRgb" placeholder="نام نمونه">
+                            <input type="number" min="0" max="255" id="manualRRgb" placeholder="R (0-255)">
+                            <input type="number" min="0" max="255" id="manualGRgb" placeholder="G (0-255)">
+                            <input type="number" min="0" max="255" id="manualBRgb" placeholder="B (0-255)">
+                        </div>
+                        <div class="text-center mt-2">
+                            <button id="addSampleBtnRgb" class="btn btn-success"><i class="fas fa-plus"></i> افزودن نمونه</button>
+                            <button id="resetBtnRgb" class="btn btn-danger ms-2"><i class="fas fa-trash"></i> ریست</button>
+                        </div>
+                    </div>
+
+                    <!-- پنل فایل اکسل RGB -->
+                    <div class="upload-section">
+                        <p id="excelFormatRgb"><i class="fas fa-info-circle"></i> فرمت اکسل: ستون اول نام نمونه / ستون دوم تا چهارم مقادیر RGB</p>
+                        <input type="file" id="excelFileRgb" accept=".xlsx, .xls" class="form-control mb-2">
+                        <button id="compareBtnRgb" class="btn btn-primary" disabled><i class="fas fa-upload"></i> مقایسه از فایل</button>
+                    </div>
+
+                    <!-- جدول نمونه‌های RGB -->
+                    <div class="table-container">
+                        <table id="manualSampleTableRgb" class="table table-bordered table-striped mt-3">
+                            <thead>
+                                <tr>
+                                    <th id="tableNameRgb">نام نمونه</th>
+                                    <th>R</th>
+                                    <th>G</th>
+                                    <th>B</th>
+                                    <th id="tableActionsRgb">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <button id="compareManualBtnRgb" class="btn btn-warning" disabled><i class="fas fa-chart-bar"></i> مقایسه نمونه‌های دستی</button>
+                    </div>
+                </div>
+
+                <!-- بخش نتایج RGB -->
+                <div id="resultsRgb" class="results-section">
+                    <h2><i class="fas fa-calculator"></i> <span id="resultsTitleRgb">نتایج تحلیل</span></h2>
+                    <div class="table-container">
+                        <div id="manualSamplesContainerRgb" class="manual-samples-container"></div>
+                    </div>
+                    <h3 id="matrixTitleRgb">ماتریکس اختلاف رنگ (ΔE₀₀)</h3>
+                    <div id="matrixContainerRgb"></div>
+                    <h3 id="colorsTitleRgb">نمایش بصری رنگ‌ها</h3>
+                    <div id="colorsContainerRgb" class="colors-container"></div>
+                    <div class="text-center mb-3">
+                        <button id="showChartBtnRgb" class="btn btn-success" disabled><i class="fas fa-chart-line"></i> <span id="showChartRgb">نمایش نمودار</span></button>
+                    </div>
+                    <div id="chartSectionRgb" class="chart-section">
+                        <h3 id="chartTitleRgb">نمودار اختلاف فام نسبت به نمونه مرجع</h3>
+                        <canvas id="deltaEChartRgb"></canvas>
+                    </div>
+                    <div class="text-center mb-3">
+                        <button id="printBtnRgb" class="btn btn-primary" disabled><i class="fas fa-print"></i> <span id="printRgb">چاپ</span></button>
+                        <button id="exportExcelBtnRgb" class="btn btn-primary ms-2" disabled><i class="fas fa-file-excel"></i> <span id="exportExcelRgb">خروجی اکسل</span></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p id="footerCredit">طراحی و تنظیم : حامد خانه پز</p>
+        </footer>
+    </div>
+
+    <script>
+        // ============================ ترجمه‌ها ============================
+        const translations = {
+            fa: {
+                pageTitle: "آزمایشگاه جامع تحلیل رنگ",
+                labTab: "CIELAB",
+                rgbTab: "RGB",
+                manualInputLab: "ورود دستی نمونه‌ها",
+                manualInputRgb: "ورود دستی نمونه‌ها",
+                addSample: "افزودن نمونه",
+                updateSample: "به‌روزرسانی نمونه",
+                reset: "ریست",
+                compareManual: "مقایسه نمونه‌های دستی",
+                uploadExcelLab: "بارگزاری از فایل اکسل",
+                uploadExcelRgb: "بارگزاری از فایل اکسل",
+                excelFormatLab: "فرمت اکسل: ستون A: نام | B: مقدار L* | C: مقدار a* | D: مقدار b*",
+                excelFormatRgb: "فرمت اکسل: ستون A: نام | B: مقدار R | C: مقدار G | D: مقدار B",
+                compareFile: "مقایسه از فایل",
+                resultsTitle: "نتایج تحلیل",
+                matrixTitle: "ماتریکس اختلاف رنگ (ΔE₀₀)",
+                colorsTitle: "نمایش بصری رنگ‌ها",
+                showChart: "نمایش نمودار",
+                print: "چاپ",
+                exportExcel: "خروجی اکسل",
+                chartTitle: "نمودار اختلاف فام نسبت به نمونه مرجع",
+                tableName: "نام نمونه",
+                tableActions: "عملیات",
+                manualSamplesTitle: "لیست نمونه‌های واردشده",
+                edit: "ویرایش",
+                delete: "حذف",
+                namePlaceholderLab: "نام نمونه",
+                lPlaceholder: "L* (0-100)",
+                aPlaceholder: "a* (-128 تا 127)",
+                bPlaceholder: "b* (-128 تا 127)",
+                namePlaceholderRgb: "نام نمونه",
+                rPlaceholder: "R (0-255)",
+                gPlaceholder: "G (0-255)",
+                bPlaceholderRgb: "B (0-255)",
+                invalidInput: "لطفاً تمام مقادیر را به درستی وارد کنید.",
+                invalidLab: "مقادیر L* باید بین 0 تا 100 و a*, b* باید بین -128 تا 127 باشند.",
+                invalidRgb: "مقادیر R, G, B باید اعداد صحیح بین 0 تا 255 باشند.",
+                noData: "داده‌ای برای چاپ یا خروجی گرفتن وجود ندارد.",
+                invalidExcelData: "برخی ردیف‌ها در فایل اکسل نامعتبر هستند و نادیده گرفته شدند.",
+                noValidSamples: "هیچ نمونه معتبری در فایل اکسل یافت نشد.",
+                footerCredit: "طراحی و تنظیم : حامد خانه پز",
+                manualLabel: "دستی",
+                excelLabel: "اکسل",
+                cameraLabel: "دوربین",
+                cameraCapture: "گرفتن رنگ",
+                cameraStop: "بستن دوربین",
+                cameraAdd: "افزودن به لیست",
+                cameraPrompt: "نام این نمونه را وارد کنید:",
+                cameraDefaultName: "نمونه دوربین",
+                cameraError: "دسترسی به دوربین امکان‌پذیر نیست. لطفاً دسترسی را در تنظیمات گوشی فعال کنید."
+            },
+            en: {
+                pageTitle: "Comprehensive Color Analysis Laboratory",
+                labTab: "CIELAB",
+                rgbTab: "RGB",
+                manualInputLab: "Manual Sample Input",
+                manualInputRgb: "Manual Sample Input",
+                addSample: "Add Sample",
+                updateSample: "Update Sample",
+                reset: "Reset",
+                compareManual: "Compare Manual Samples",
+                uploadExcelLab: "Upload from Excel File",
+                uploadExcelRgb: "Upload from Excel File",
+                excelFormatLab: "Excel format: Column A: Name | B: L* value | C: a* value | D: b* value",
+                excelFormatRgb: "Excel format: Column A: Name | B: R value | C: G value | D: B value",
+                compareFile: "Compare from File",
+                resultsTitle: "Analysis Results",
+                matrixTitle: "Color Difference Matrix (ΔE₀₀)",
+                colorsTitle: "Visual Color Display",
+                showChart: "Show Chart",
+                print: "Print",
+                exportExcel: "Export Excel",
+                chartTitle: "Hue Difference Chart Relative to Reference Sample",
+                tableName: "Sample Name",
+                tableActions: "Actions",
+                manualSamplesTitle: "List of Entered Samples",
+                edit: "Edit",
+                delete: "Delete",
+                namePlaceholderLab: "Sample Name",
+                lPlaceholder: "L* (0-100)",
+                aPlaceholder: "a* (-128 to 127)",
+                bPlaceholder: "b* (-128 to 127)",
+                namePlaceholderRgb: "Sample Name",
+                rPlaceholder: "R (0-255)",
+                gPlaceholder: "G (0-255)",
+                bPlaceholderRgb: "B (0-255)",
+                invalidInput: "Please enter all values correctly.",
+                invalidLab: "L* must be between 0 and 100, and a*, b* must be between -128 and 127.",
+                invalidRgb: "R, G, B values must be integers between 0 and 255.",
+                noData: "No data available for printing or exporting.",
+                invalidExcelData: "Some rows in the Excel file are invalid and were ignored.",
+                noValidSamples: "No valid samples found in the Excel file.",
+                footerCredit: "Designed and Developed by: Hamed Khanepaz",
+                manualLabel: "Manual",
+                excelLabel: "Excel",
+                cameraLabel: "Camera",
+                cameraCapture: "Capture Color",
+                cameraStop: "Stop Camera",
+                cameraAdd: "Add to List",
+                cameraPrompt: "Enter name for this sample:",
+                cameraDefaultName: "Camera Sample",
+                cameraError: "Camera access is not available. Please enable it in your device settings."
+            }
+        };
+
+        // ============================ متغیرهای سراسری ============================
+        let currentLang = 'fa';
+        let labSamples = [],
+            rgbSamples = [];
+        let labChartData = null,
+            rgbChartData = null;
+        let myLabChart = null,
+            myRgbChart = null;
+        let cameraStream = null;
+        let capturedLabValue = null;
+        let currentTab = 'lab';
+
+        // ============================ توابع مدیریت زبان ============================
+        function switchLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+
+            document.getElementById('pageTitle').textContent = t.pageTitle;
+            document.getElementById('labTabBtn').textContent = t.labTab;
+            document.getElementById('rgbTabBtn').textContent = t.rgbTab;
+            document.getElementById('footerCredit').textContent = t.footerCredit;
+
+            document.getElementById('manualInputLab').textContent = t.manualInputLab;
+            document.getElementById('manualInputRgb').textContent = t.manualInputRgb;
+            document.getElementById('addSampleBtnLab').textContent = 'افزودن نمونه';
+            document.getElementById('addSampleBtnRgb').textContent = 'افزودن نمونه';
+            document.getElementById('resetBtnLab').textContent = 'ریست';
+            document.getElementById('resetBtnRgb').textContent = 'ریست';
+            document.getElementById('compareManualBtnLab').textContent = 'مقایسه نمونه‌های دستی';
+            document.getElementById('compareManualBtnRgb').textContent = 'مقایسه نمونه‌های دستی';
+            document.getElementById('excelFormatLab').innerHTML = `<i class="fas fa-info-circle"></i> ${t.excelFormatLab}`;
+            document.getElementById('excelFormatRgb').innerHTML = `<i class="fas fa-info-circle"></i> ${t.excelFormatRgb}`;
+            document.getElementById('compareBtnLab').innerHTML = `<i class="fas fa-upload"></i> ${t.compareFile}`;
+            document.getElementById('compareBtnRgb').innerHTML = `<i class="fas fa-upload"></i> ${t.compareFile}`;
+            document.getElementById('resultsTitleLab').textContent = t.resultsTitle;
+            document.getElementById('resultsTitleRgb').textContent = t.resultsTitle;
+            document.getElementById('matrixTitleLab').textContent = t.matrixTitle;
+            document.getElementById('matrixTitleRgb').textContent = t.matrixTitle;
+            document.getElementById('colorsTitleLab').textContent = t.colorsTitle;
+            document.getElementById('colorsTitleRgb').textContent = t.colorsTitle;
+            document.getElementById('showChartBtnLab').querySelector('span').textContent = t.showChart;
+            document.getElementById('showChartBtnRgb').querySelector('span').textContent = t.showChart;
+            document.getElementById('printBtnLab').querySelector('span').textContent = t.print;
+            document.getElementById('printBtnRgb').querySelector('span').textContent = t.print;
+            document.getElementById('exportExcelBtnLab').querySelector('span').textContent = t.exportExcel;
+            document.getElementById('exportExcelBtnRgb').querySelector('span').textContent = t.exportExcel;
+            document.getElementById('chartTitleLab').textContent = t.chartTitle;
+            document.getElementById('chartTitleRgb').textContent = t.chartTitle;
+            document.getElementById('tableNameLab').textContent = t.tableName;
+            document.getElementById('tableNameRgb').textContent = t.tableName;
+            document.getElementById('tableActionsLab').textContent = t.tableActions;
+            document.getElementById('tableActionsRgb').textContent = t.tableActions;
+
+            document.getElementById('manualNameLab').placeholder = t.namePlaceholderLab;
+            document.getElementById('manualLLab').placeholder = t.lPlaceholder;
+            document.getElementById('manualALab').placeholder = t.aPlaceholder;
+            document.getElementById('manualBLab').placeholder = t.bPlaceholder;
+            document.getElementById('manualNameRgb').placeholder = t.namePlaceholderRgb;
+            document.getElementById('manualRRgb').placeholder = t.rPlaceholder;
+            document.getElementById('manualGRgb').placeholder = t.gPlaceholder;
+            document.getElementById('manualBRgb').placeholder = t.bPlaceholderRgb;
+
+            // برچسب‌های روش‌های ورود
+            document.getElementById('manualLabel').textContent = t.manualLabel;
+            document.getElementById('excelLabel').textContent = t.excelLabel;
+            document.getElementById('cameraLabel').textContent = t.cameraLabel;
+
+            document.getElementById('langToggle').textContent = lang === 'fa' ? 'English' : 'فارسی';
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+
+            // بروزرسانی دکمه‌های جدول
+            updateTableButtons('Lab');
+            updateTableButtons('Rgb');
+
+            // بروزرسانی نمودارها
+            if (myLabChart && labChartData) {
+                myLabChart.destroy();
+                myLabChart = renderChart(labChartData, document.getElementById('deltaEChartLab'), 'Lab');
+            }
+            if (myRgbChart && rgbChartData) {
+                myRgbChart.destroy();
+                myRgbChart = renderChart(rgbChartData, document.getElementById('deltaEChartRgb'), 'Rgb');
+            }
+        }
+
+        function updateTableButtons(type) {
+            const t = translations[currentLang];
+            document.querySelectorAll(`#manualSampleTable${type} tbody tr`).forEach(row => {
+                const editBtn = row.querySelector('.edit-btn');
+                const deleteBtn = row.querySelector('.delete-btn');
+                if (editBtn) editBtn.textContent = t.edit;
+                if (deleteBtn) deleteBtn.textContent = t.delete;
+            });
+        }
+
+        // ============================ توابع تب‌ها ============================
+        function openTab(evt, tabName) {
+            document.querySelectorAll(".tab-content").forEach(tc => tc.classList.remove("active"));
+            document.querySelectorAll(".tab-button").forEach(tb => tb.classList.remove("active"));
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+            currentTab = tabName === 'lab-tab' ? 'lab' : 'rgb';
+
+            // بستن دوربین اگر فعال باشد
+            if (cameraStream) {
+                stopCamera();
+            }
+        }
+
+        // ============================ مدیریت روش‌های ورود ============================
+        function selectInputMethod(tab, method) {
+            // پنهان کردن تمام پنل‌ها
+            document.querySelectorAll(`#${tab}-tab .input-method-panel`).forEach(panel => {
+                panel.style.display = 'none';
+            });
+
+            // نمایش پنل مربوطه
+            const panelId = `${tab}${method.charAt(0).toUpperCase() + method.slice(1)}Input`;
+            const panel = document.getElementById(panelId);
+            if (panel) panel.style.display = 'block';
+
+            // بروزرسانی کلاس فعال دکمه‌ها
+            document.querySelectorAll(`#${tab}-tab .input-method-selector .btn`).forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.method === method) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // مدیریت دوربین
+            if (tab === 'lab' && method === 'camera') {
+                setupLabCamera();
+            } else if (method !== 'camera' && cameraStream) {
+                stopCamera();
+            }
+        }
+
+        // ============================ توابع دوربین ============================
+        async function setupLabCamera() {
+            const video = document.getElementById('labVideoPreview');
+            const captureBtn = document.getElementById('labCameraCaptureBtn');
+            const stopBtn = document.getElementById('labCameraStopBtn');
+            const addBtn = document.getElementById('labAddFromCameraBtn');
+
+            stopBtn.style.display = 'inline-block';
+            captureBtn.disabled = true;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    }
+                });
+
+                cameraStream = stream;
+                video.srcObject = stream;
+                video.style.display = 'block';
+                await video.play();
+
+                captureBtn.disabled = false;
+                captureBtn.textContent = translations[currentLang].cameraCapture || 'گرفتن رنگ';
+
+                captureBtn.onclick = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                    // گرفتن رنگ از مرکز (میانگین 5x5 پیکسل برای دقت بیشتر)
+                    const centerX = Math.floor(canvas.width / 2);
+                    const centerY = Math.floor(canvas.height / 2);
+                    const size = 5;
+                    const half = Math.floor(size / 2);
+                    let r = 0,
+                        g = 0,
+                        b = 0,
+                        count = 0;
+
+                    for (let dy = -half; dy <= half; dy++) {
+                        for (let dx = -half; dx <= half; dx++) {
+                            const x = centerX + dx;
+                            const y = centerY + dy;
+                            if (x >= 0 && x < canvas.width && y >= 0 && y < canvas.height) {
+                                const pixel = ctx.getImageData(x, y, 1, 1).data;
+                                r += pixel[0];
+                                g += pixel[1];
+                                b += pixel[2];
+                                count++;
+                            }
+                        }
+                    }
+
+                    r = Math.round(r / count);
+                    g = Math.round(g / count);
+                    b = Math.round(b / count);
+
+                    // تبدیل به L*a*b*
+                    const labColor = culori.converter('lab')({
+                        mode: 'rgb',
+                        r: r / 255,
+                        g: g / 255,
+                        b: b / 255
+                    });
+
+                    capturedLabValue = {
+                        l: labColor.l,
+                        a: labColor.a,
+                        b: labColor.b
+                    };
+
+                    document.getElementById('labCapturedL').textContent = labColor.l.toFixed(2);
+                    document.getElementById('labCapturedA').textContent = labColor.a.toFixed(2);
+                    document.getElementById('labCapturedB').textContent = labColor.b.toFixed(2);
+
+                    addBtn.disabled = false;
+                    addBtn.textContent = translations[currentLang].cameraAdd || 'افزودن به لیست';
+                };
+
+                stopBtn.onclick = function() {
+                    stopCamera();
+                    stopBtn.style.display = 'none';
+                    captureBtn.disabled = true;
+                };
+
+                // افزودن نمونه از دوربین
+                addBtn.onclick = function() {
+                    if (!capturedLabValue) return;
+
+                    const t = translations[currentLang];
+                    const name = prompt(t.cameraPrompt || 'نام این نمونه را وارد کنید:', t.cameraDefaultName || 'نمونه دوربین');
+                    if (!name) return;
+
+                    // پر کردن فیلدهای دستی و افزودن
+                    document.getElementById('manualNameLab').value = name;
+                    document.getElementById('manualLLab').value = capturedLabValue.l.toFixed(2);
+                    document.getElementById('manualALab').value = capturedLabValue.a.toFixed(2);
+                    document.getElementById('manualBLab').value = capturedLabValue.b.toFixed(2);
+
+                    // شبیه‌سازی کلیک روی دکمه افزودن
+                    document.getElementById('addSampleBtnLab').click();
+
+                    // ریست کردن
+                    capturedLabValue = null;
+                    addBtn.disabled = true;
+                    document.getElementById('labCapturedL').textContent = '-';
+                    document.getElementById('labCapturedA').textContent = '-';
+                    document.getElementById('labCapturedB').textContent = '-';
+                };
+
+            } catch (err) {
+                alert(translations[currentLang].cameraError || 'دسترسی به دوربین امکان‌پذیر نیست.');
+                console.error('Camera error:', err);
+                stopBtn.style.display = 'none';
+                captureBtn.disabled = true;
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('labVideoPreview');
+            if (video) {
+                video.style.display = 'none';
+                video.srcObject = null;
+            }
+            const stopBtn = document.getElementById('labCameraStopBtn');
+            if (stopBtn) stopBtn.style.display = 'none';
+            const captureBtn = document.getElementById('labCameraCaptureBtn');
+            if (captureBtn) captureBtn.disabled = true;
+        }
+
+        // ============================ توابع اصلی آنالیز ============================
+        function setupAnalyzer(type) {
+            const elements = {
+                fileInput: document.getElementById(`excelFile${type}`),
+                compareBtn: document.getElementById(`compareBtn${type}`),
+                showChartBtn: document.getElementById(`showChartBtn${type}`),
+                printBtn: document.getElementById(`printBtn${type}`),
+                exportExcelBtn: document.getElementById(`exportExcelBtn${type}`),
+                resultsDiv: document.getElementById(`results${type}`),
+                matrixContainer: document.getElementById(`matrixContainer${type}`),
+                colorsContainer: document.getElementById(`colorsContainer${type}`),
+                chartSection: document.getElementById(`chartSection${type}`),
+                chartCanvas: document.getElementById(`deltaEChart${type}`),
+                manualName: document.getElementById(`manualName${type}`),
+                manualInputs: (type === 'Lab') ?
+                    ['manualLLab', 'manualALab', 'manualBLab'] :
+                    ['manualRRgb', 'manualGRgb', 'manualBRgb'],
+                addSampleBtn: document.getElementById(`addSampleBtn${type}`),
+                resetBtn: document.getElementById(`resetBtn${type}`),
+                manualSampleTable: document.getElementById(`manualSampleTable${type}`),
+                compareManualBtn: document.getElementById(`compareManualBtn${type}`),
+                manualSamplesContainer: document.getElementById(`manualSamplesContainer${type}`)
+            };
+
+            let manualSamples = [];
+            let editingIndex = null;
+            let isManualInput = false;
+
+            elements.fileInput.addEventListener('change', () => {
+                if (elements.fileInput.files.length > 0) elements.compareBtn.disabled = false;
+                resetResults(type);
+            });
+
+            elements.compareBtn.addEventListener('click', () => {
+                isManualInput = false;
+                handleFileProcessing(elements.fileInput, type);
+            });
+
+            elements.addSampleBtn.addEventListener('click', () => {
+                const name = elements.manualName.value.trim();
+                const values = elements.manualInputs.map(id => parseFloat(document.getElementById(id).value));
+
+                if (!name || values.some(isNaN)) {
+                    alert(translations[currentLang].invalidInput);
+                    return;
+                }
+
+                if (type === 'Lab') {
+                    if (values[0] < 0 || values[0] > 100 || values[1] < -128 || values[1] > 127 || values[2] < -128 || values[2] >
+                        127) {
+                        alert(translations[currentLang].invalidInput + translations[currentLang].invalidLab);
+                        return;
+                    }
+                } else {
+                    if (values.some(v => v < 0 || v > 255 || !Number.isInteger(v))) {
+                        alert(translations[currentLang].invalidInput + translations[currentLang].invalidRgb);
+                        return;
+                    }
+                }
+
+                let newSample;
+                if (type === 'Lab') {
+                    newSample = { name, lab: { l: values[0], a: values[1], b: values[2], mode: 'lab' } };
+                } else {
+                    const converter = culori.converter('lab');
+                    newSample = { name, lab: converter({ mode: 'rgb', r: values[0] / 255, g: values[1] / 255, b: values[2] /
+                            255 }) };
+                }
+
+                if (editingIndex !== null) {
+                    manualSamples[editingIndex] = newSample;
+                    editingIndex = null;
+                    elements.addSampleBtn.textContent = translations[currentLang].addSample;
+                } else {
+                    manualSamples.push(newSample);
+                }
+
+                updateSampleTable();
+                if (manualSamples.length >= 2) elements.compareManualBtn.disabled = false;
+
+                elements.manualName.value = '';
+                elements.manualInputs.forEach(id => document.getElementById(id).value = '');
+                elements.manualName.focus();
+            });
+
+            elements.manualSampleTable.addEventListener('click', (e) => {
+                const row = e.target.closest('tr');
+                if (!row) return;
+                const index = row.dataset.index;
+                if (index === undefined) return;
+
+                if (e.target.classList.contains('edit-btn')) {
+                    editingIndex = parseInt(index);
+                    const sample = manualSamples[editingIndex];
+                    elements.manualName.value = sample.name;
+                    if (type === 'Lab') {
+                        elements.manualInputs.forEach((id, i) => {
+                            const key = ['l', 'a', 'b'][i];
+                            document.getElementById(id).value = sample.lab[key];
+                        });
+                    } else {
+                        const rgb = culori.converter('rgb')(sample.lab);
+                        elements.manualInputs.forEach((id, i) => {
+                            const key = ['r', 'g', 'b'][i];
+                            document.getElementById(id).value = Math.round(rgb[key] * 255);
+                        });
+                    }
+                    elements.addSampleBtn.textContent = translations[currentLang].updateSample;
+                    elements.manualName.focus();
+                } else if (e.target.classList.contains('delete-btn')) {
+                    manualSamples.splice(index, 1);
+                    updateSampleTable();
+                    if (manualSamples.length < 2) elements.compareManualBtn.disabled = true;
+                    if (manualSamples.length === 0) {
+                        elements.resultsDiv.style.display = 'none';
+                        elements.showChartBtn.disabled = true;
+                        elements.printBtn.disabled = true;
+                        elements.exportExcelBtn.disabled = true;
+                    }
+                }
+            });
+
+            elements.compareManualBtn.addEventListener('click', () => {
+                isManualInput = true;
+                if (type === 'Lab') labSamples = [...manualSamples];
+                else rgbSamples = [...manualSamples];
+                runAnalysis(manualSamples, type, isManualInput);
+            });
+
+            elements.showChartBtn.addEventListener('click', () => {
+                let chartData = (type === 'Lab') ? labChartData : rgbChartData;
+                let chartInstance = (type === 'Lab') ? myLabChart : myRgbChart;
+                if (chartData) {
+                    elements.chartSection.style.display = 'block';
+                    elements.chartSection.classList.add('fade-in');
+                    if (chartInstance) chartInstance.destroy();
+                    const newChartInstance = renderChart(chartData, elements.chartCanvas, type);
+                    if (type === 'Lab') myLabChart = newChartInstance;
+                    else myRgbChart = newChartInstance;
+                    elements.chartSection.scrollIntoView({ behavior: 'smooth' });
+                    elements.printBtn.disabled = false;
+                    elements.exportExcelBtn.disabled = false;
+                }
+            });
+
+            elements.resetBtn.addEventListener('click', () => {
+                manualSamples = [];
+                if (type === 'Lab') labSamples = [];
+                else rgbSamples = [];
+                updateSampleTable();
+                elements.compareManualBtn.disabled = true;
+                elements.showChartBtn.disabled = true;
+                elements.printBtn.disabled = true;
+                elements.exportExcelBtn.disabled = true;
+                elements.resultsDiv.style.display = 'none';
+                elements.chartSection.style.display = 'none';
+                elements.manualSamplesContainer.innerHTML = '';
+                elements.manualName.value = '';
+                elements.manualInputs.forEach(id => document.getElementById(id).value = '');
+                elements.fileInput.value = '';
+                elements.compareBtn.disabled = true;
+                if (type === 'Lab' && myLabChart) myLabChart.destroy();
+                if (type === 'Rgb' && myRgbChart) myRgbChart.destroy();
+            });
+
+            elements.printBtn.addEventListener('click', () => {
+                const chartData = (type === 'Lab') ? labChartData : rgbChartData;
+                if (!chartData) {
+                    alert(translations[currentLang].noData);
+                    return;
+                }
+                alert('لطفاً در تنظیمات چاپ، گزینه "چاپ پس‌زمینه‌ها" (Background Graphics) را فعال کنید.');
+                window.print();
+            });
+
+            elements.exportExcelBtn.addEventListener('click', () => {
+                const chartData = (type === 'Lab') ? labChartData : rgbChartData;
+                const samples = (type === 'Lab') ? labSamples : rgbSamples;
+
+                if (!chartData || !samples || samples.length < 2) {
+                    alert(translations[currentLang].noData);
+                    return;
+                }
+
+                try {
+                    const matrixData = [];
+                    matrixData.push([''].concat(samples.map(s => s.name)));
+                    samples.forEach((s1, i) => {
+                        const row = [s1.name];
+                        samples.forEach((s2, j) => {
+                            if (i === j) {
+                                row.push(0);
+                            } else {
+                                const deltaE = culori.differenceCiede2000()(s1.lab, s2.lab);
+                                row.push(Number(deltaE).toFixed(2));
+                            }
+                        });
+                        matrixData.push(row);
+                    });
+
+                    const chartSheetData = chartData.labels.map((label, i) => ({
+                        [translations[currentLang].tableName]: label,
+                        'ΔE₀₀': Number(chartData.data[i]).toFixed(2)
+                    }));
+
+                    const sampleSheetData = samples.map(sample => {
+                        if (type === 'Lab') {
+                            return {
+                                [translations[currentLang].tableName]: sample.name,
+                                'L*': Number(sample.lab.l).toFixed(2),
+                                'a*': Number(sample.lab.a).toFixed(2),
+                                'b*': Number(sample.lab.b).toFixed(2)
+                            };
+                        } else {
+                            const rgb = culori.converter('rgb')(sample.lab);
+                            return {
+                                [translations[currentLang].tableName]: sample.name,
+                                'R': Math.round(rgb.r * 255),
+                                'G': Math.round(rgb.g * 255),
+                                'B': Math.round(rgb.b * 255)
+                            };
+                        }
+                    });
+
+                    const wb = XLSX.utils.book_new();
+                    const matrixSheet = XLSX.utils.aoa_to_sheet(matrixData);
+                    const chartSheet = XLSX.utils.json_to_sheet(chartSheetData);
+                    const sampleSheet = XLSX.utils.json_to_sheet(sampleSheetData);
+                    XLSX.utils.book_append_sheet(wb, matrixSheet, 'Matrix');
+                    XLSX.utils.book_append_sheet(wb, chartSheet, 'Chart Data');
+                    XLSX.utils.book_append_sheet(wb, sampleSheet, 'Samples');
+
+                    XLSX.writeFile(wb, `color_analysis_${type.toLowerCase()}.xlsx`);
+                } catch (error) {
+                    console.error('Error generating Excel:', error);
+                    alert(translations[currentLang].noData);
+                }
+            });
+
+            function updateSampleTable() {
+                const tbody = elements.manualSampleTable.querySelector('tbody');
+                tbody.innerHTML = '';
+                manualSamples.forEach((sample, index) => {
+                    const row = document.createElement('tr');
+                    row.dataset.index = index;
+                    if (type === 'Lab') {
+                        row.innerHTML = `
+                            <td>${sample.name}</td>
+                            <td>${sample.lab.l.toFixed(2)}</td>
+                            <td>${sample.lab.a.toFixed(2)}</td>
+                            <td>${sample.lab.b.toFixed(2)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary edit-btn">${translations[currentLang].edit}</button>
+                                <button class="btn btn-sm btn-danger delete-btn">${translations[currentLang].delete}</button>
+                            </td>
+                        `;
+                    } else {
+                        const rgb = culori.converter('rgb')(sample.lab);
+                        row.innerHTML = `
+                            <td>${sample.name}</td>
+                            <td>${Math.round(rgb.r * 255)}</td>
+                            <td>${Math.round(rgb.g * 255)}</td>
+                            <td>${Math.round(rgb.b * 255)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary edit-btn">${translations[currentLang].edit}</button>
+                                <button class="btn btn-sm btn-danger delete-btn">${translations[currentLang].delete}</button>
+                            </td>
+                        `;
+                    }
+                    tbody.appendChild(row);
+                });
+                updateTableButtons(type);
+            }
+
+            function resetResults(type) {
+                const resultsDiv = document.getElementById(`results${type}`);
+                const chartSection = document.getElementById(`chartSection${type}`);
+                const showChartBtn = document.getElementById(`showChartBtn${type}`);
+                const printBtn = document.getElementById(`printBtn${type}`);
+                const exportExcelBtn = document.getElementById(`exportExcelBtn${type}`);
+
+                if (resultsDiv) resultsDiv.style.display = 'none';
+                if (chartSection) chartSection.style.display = 'none';
+                if (showChartBtn) showChartBtn.disabled = true;
+                if (printBtn) printBtn.disabled = true;
+                if (exportExcelBtn) exportExcelBtn.disabled = true;
+            }
+        }
+
+        // ============================ پردازش فایل اکسل ============================
+        function handleFileProcessing(fileInput, type) {
+            const file = fileInput.files[0];
+            if (!file) {
+                alert(translations[currentLang].invalidInput);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const workbook = XLSX.read(new Uint8Array(event.target.result), { type: 'array' });
+                    const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
+                    const samples = (type === 'Lab') ? parseLabSamples(jsonData) : parseRgbSamples(jsonData);
+
+                    if (samples.length === 0) {
+                        alert(translations[currentLang].noValidSamples);
+                        return;
+                    }
+
+                    if (samples.length < 2) {
+                        alert('فایل باید حداقل شامل دو نمونه معتبر باشد.');
+                        return;
+                    }
+
+                    if (type === 'Lab') labSamples = samples;
+                    else rgbSamples = samples;
+                    runAnalysis(samples, type, false);
+                } catch (error) {
+                    console.error(`Error processing ${type} file:`, error);
+                    alert(translations[currentLang].invalidInput);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function parseLabSamples(data) {
+            return data.map(row => {
+                if (!row || row.length < 4) return null;
+                const [name, l, a, b] = [String(row[0]).trim(), parseFloat(row[1]), parseFloat(row[2]), parseFloat(row[3])];
+                if (!name || isNaN(l) || isNaN(a) || isNaN(b) || l < 0 || l > 100 || a < -128 || a > 127 || b < -128 || b >
+                    127) return null;
+                return { name, lab: { l, a, b, mode: 'lab' } };
+            }).filter(Boolean);
+        }
+
+        function parseRgbSamples(data) {
+            const converter = culori.converter('lab');
+            return data.map(row => {
+                if (!row || row.length < 4) return null;
+                const [name, r, g, b] = [String(row[0]).trim(), parseFloat(row[1]), parseFloat(row[2]), parseFloat(row[3])];
+                if (!name || isNaN(r) || isNaN(g) || isNaN(b) || !Number.isInteger(r) || !Number.isInteger(g) || !Number
+                    .isInteger(b) || r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) return null;
+                return { name, lab: converter({ mode: 'rgb', r: r / 255, g: g / 255, b: b / 255 }) };
+            }).filter(Boolean);
+        }
+
+        // ============================ توابع تحلیل ============================
+        function runAnalysis(samples, type, isManualInput) {
+            const elements = {
+                resultsDiv: document.getElementById(`results${type}`),
+                matrixContainer: document.getElementById(`matrixContainer${type}`),
+                colorsContainer: document.getElementById(`colorsContainer${type}`),
+                manualSamplesContainer: document.getElementById(`manualSamplesContainer${type}`),
+                showChartBtn: document.getElementById(`showChartBtn${type}`),
+                printBtn: document.getElementById(`printBtn${type}`),
+                exportExcelBtn: document.getElementById(`exportExcelBtn${type}`)
+            };
+
+            generateManualSamplesTable(samples, elements.manualSamplesContainer, type);
+            generateMatrix(samples, elements.matrixContainer);
+            generateColorSwatches(samples, elements.colorsContainer);
+            const chartData = prepareChartData(samples);
+
+            if (type === 'Lab') labChartData = chartData;
+            else rgbChartData = chartData;
+
+            elements.showChartBtn.disabled = false;
+            elements.printBtn.disabled = false;
+            elements.exportExcelBtn.disabled = false;
+            elements.resultsDiv.style.display = 'block';
+            elements.resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function generateManualSamplesTable(samples, container, type) {
+            let tableHTML = `<h3>${translations[currentLang].manualSamplesTitle}</h3>`;
+            tableHTML += '<div class="table-container"><table class="table table-bordered table-striped text-center"><thead><tr>';
+            if (type === 'Lab') {
+                tableHTML += `<th>${translations[currentLang].tableName}</th><th>L*</th><th>a*</th><th>b*</th>`;
+            } else {
+                tableHTML += `<th>${translations[currentLang].tableName}</th><th>R</th><th>G</th><th>B</th>`;
+            }
+            tableHTML += '</tr></thead><tbody>';
+            samples.forEach(sample => {
+                tableHTML += '<tr>';
+                if (type === 'Lab') {
+                    tableHTML += `
+                        <td>${sample.name}</td>
+                        <td>${sample.lab.l.toFixed(2)}</td>
+                        <td>${sample.lab.a.toFixed(2)}</td>
+                        <td>${sample.lab.b.toFixed(2)}</td>
+                    `;
+                } else {
+                    const rgb = culori.converter('rgb')(sample.lab);
+                    tableHTML += `
+                        <td>${sample.name}</td>
+                        <td>${Math.round(rgb.r * 255)}</td>
+                        <td>${Math.round(rgb.g * 255)}</td>
+                        <td>${Math.round(rgb.b * 255)}</td>
+                    `;
+                }
+                tableHTML += '</tr>';
+            });
+            container.innerHTML = tableHTML + '</tbody></table></div>';
+        }
+
+        function generateMatrix(samples, container) {
+            let tableHTML = '<div class="table-container"><table class="table table-bordered table-striped text-center"><thead><tr><th> </th>';
+            samples.forEach(sample => { tableHTML += `<th>${sample.name}</th>`; });
+            tableHTML += '</tr></thead><tbody>';
+            samples.forEach((s1, i) => {
+                tableHTML += `<tr><th>${s1.name}</th>`;
+                samples.forEach((s2, j) => {
+                    const deltaE = culori.differenceCiede2000()(s1.lab, s2.lab);
+                    tableHTML += `<td>${Number(deltaE).toFixed(2)}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+            container.innerHTML = tableHTML + '</tbody></table></div>';
+        }
+
+        function generateColorSwatches(samples, container) {
+            container.innerHTML = samples.map(sample => {
+                const rgbColor = culori.formatRgb(sample.lab);
+                return `
+                    <div class="color-item">
+                        <div class="color-swatch" style="background-color: ${rgbColor};"></div>
+                        <span>${sample.name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function prepareChartData(samples) {
+            if (samples.length < 2) return null;
+            const ref = samples[0];
+            return {
+                labels: samples.slice(1).map(s => s.name),
+                data: samples.slice(1).map(s => Number(culori.differenceCiede2000()(ref.lab, s.lab))),
+                referenceName: ref.name
+            };
+        }
+
+        function renderChart(chartData, canvas, type) {
+            if (myLabChart && type === 'Lab') myLabChart.destroy();
+            if (myRgbChart && type === 'Rgb') myRgbChart.destroy();
+
+            const ctx = canvas.getContext('2d');
+            const isRTL = currentLang === 'fa';
+
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: currentLang === 'fa' ?
+                            `ΔE₀₀ نسبت به "${chartData.referenceName}"` :
+                            `ΔE₀₀ relative to "${chartData.referenceName}"`,
+                        data: chartData.data,
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#28a745',
+                        pointRadius: 5,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: { size: 14, family: isRTL ? 'Vazir' : 'Segoe UI' },
+                                padding: 20
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'ΔE₀₀',
+                                font: { size: 14, family: isRTL ? 'Vazir' : 'Segoe UI' }
+                            },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: translations[currentLang].tableName,
+                                font: { size: 14, family: isRTL ? 'Vazir' : 'Segoe UI' }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================ راه‌اندازی اولیه ============================
+        document.getElementById('langToggle').addEventListener('click', () => {
+            switchLanguage(currentLang === 'fa' ? 'en' : 'fa');
+        });
+
+        // تنظیم آنالایزر برای هر دو تب
+        setupAnalyzer('Lab');
+        setupAnalyzer('Rgb');
+
+        // تنظیم حالت پیش‌فرض برای ورود دستی
+        selectInputMethod('lab', 'manual');
+        selectInputMethod('rgb', 'manual');
+
+        console.log('✅ آزمایشگاه جامع تحلیل رنگ بارگذاری شد!');
+        console.log('📱 برای استفاده از دوربین، تب CIELAB را انتخاب کرده و روی دکمه "دوربین" کلیک کنید.');
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
